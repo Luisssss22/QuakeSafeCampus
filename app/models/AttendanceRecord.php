@@ -11,16 +11,22 @@ class AttendanceRecord {
     public static function markAttendance($drill_id, $student_id, $status, $marked_by, $location = null, $notes = null) {
         $db = getDB();
         
-        $sql = "INSERT INTO attendance_records (drill_id, student_id, status, marked_by, location, notes)
-                VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT (drill_id, student_id) 
-                DO UPDATE SET status = ?, marked_by = ?, location = ?, notes = ?, 
-                             marked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP";
+        $existing = $db->fetchOne(
+            "SELECT id FROM attendance_records WHERE drill_id = ? AND student_id = ?",
+            [$drill_id, $student_id]
+        );
         
-        return $db->execute($sql, [
-            $drill_id, $student_id, $status, $marked_by, $location, $notes,
-            $status, $marked_by, $location, $notes
-        ]);
+        if ($existing) {
+            $sql = "UPDATE attendance_records 
+                    SET status = ?, marked_by = ?, location = ?, notes = ?, 
+                        marked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+                    WHERE drill_id = ? AND student_id = ?";
+            return $db->execute($sql, [$status, $marked_by, $location, $notes, $drill_id, $student_id]);
+        } else {
+            $sql = "INSERT INTO attendance_records (drill_id, student_id, status, marked_by, location, notes)
+                    VALUES (?, ?, ?, ?, ?, ?)";
+            return $db->execute($sql, [$drill_id, $student_id, $status, $marked_by, $location, $notes]);
+        }
     }
     
     public static function getByDrillId($drill_id) {
