@@ -1,0 +1,83 @@
+Project: USAT Smart School Earthquake Preparedness System 
+Stack: HTML, PHP (procedural or minimal MVC), CSS (responsive), MySQL (XAMPP). No frameworks required; use PDO for DB access. 
+
+Goal:
+Build a complete web application (deployable on standard LAMP) that uses student information to support efficient evacuation and monitoring during earthquake drills and emergencies. The app must include full CRUD for all relevant objects, role-based authentication/authorization (Admin, Teacher, Student), and responsive dashboards for each role.
+
+Requirements:
+
+1. Authentication & Authorization
+- Registration: Only Admin can create Teacher and Admin accounts. Students can be added by Admin or via CSV import.
+- Login with secure password hashing (password_hash). Use sessions to keep users logged in.
+- Role-based access control: Admin, Teacher, Student. Protect pages server-side — deny unauthorized access.
+
+2. Database (MySQL)
+- Use InnoDB with FK constraints and transactions where appropriate.
+- Provide SQL schema and seed data for users (with roles), students, classes, attendance_records, evacuation_zones, drills, and logs.
+- Provide a single SQL file to create necessary tables and some sample rows.
+
+3. CRUD Functionality (must exist for Admin and Teacher where appropriate)
+- Admin:
+  - Manage users (create/edit/delete Admin & Teacher accounts).
+  - Manage students (create/edit/delete, import via CSV, assign to class).
+  - Manage classes and evacuation_zones.
+  - Schedule drills (create/edit/delete).
+  - View reports and export CSV / PDF of attendance & drill results.
+- Teacher:
+  - View assigned classes & students.
+  - Mark student attendance during drills/emergency (CRUD attendance entries).
+  - Trigger or report an incident (simple form).
+- Student:
+  - View own profile and attendance history.
+  - Indicate safe/unaccounted status during a drill (subject to teacher/admin verification).
+
+4. Dashboards (responsive)
+- Admin Dashboard:
+  - KPIs: total students, active drills, last drill results, unaccounted students.
+  - Manage menus for user/student/class/drill management.
+  - Realtime-ish view: when attendance is marked show an updating list (simple AJAX polling acceptable).
+- Teacher Dashboard:
+  - List of classes, quick "Take attendance" action linking to a class attendance page.
+  - Recent drills & students currently unaccounted for.
+- Student Dashboard:
+  - Profile, upcoming drills, personal attendance history, guidance on evacuation zones.
+- Common UI expectations:
+  - Clean layout using CSS (mobile-first). Use simple, accessible color scheme and readable fonts.
+  - Use forms with client-side validation + server-side validation.
+  - Provide icons and small maps or diagrams for evacuation_zones (static images acceptable).
+
+5. API / Routes (suggested)
+- Public: GET /, GET /login, POST /login
+- Admin: /admin/dashboard, /admin/users, /admin/students, /admin/classes, /admin/drills, /admin/reports
+- Teacher: /teacher/dashboard, /teacher/classes/{id}/attendance, /teacher/reports
+- Student: /student/dashboard, /student/profile
+- AJAX endpoints for taking/marking attendance and updating student safe status.
+
+6. Security & Good Practices
+- Use prepared statements (PDO) for all DB queries to prevent SQL injection.
+- Use CSRF token protection for forms.
+- Validate + sanitize all inputs.
+- Limit file upload size when supporting CSV import.
+- Store session securely: regenerate session id on login.
+- Provide instructions to configure database credentials in a single config file (config.php).
+
+7. Deliverables
+- SQL schema file: schema.sql
+- Sample seed file: seed.sql
+- PHP files arranged in logical folders: /public (index.php, css, js), /app (controllers, models, views) or simple flat structure with clear naming.
+- CSS file(s): styles.css
+- Minimal JS for AJAX and form validation.
+- README with installation steps (DB import, config, Apache/nginx + PHP settings), and usage walkthrough (how Admin creates accounts, how to run drills).
+- Optional: export functionality: CSV report generator (server-side).
+
+8. Extra features (bonus, optional)
+- CSV import/export for students.
+- Simple PDF export (using a PHP library or HTML->print).
+- Simple offline-capable attendance page (works when connection drops — store locally then sync).
+- Logging/audit trail for critical actions (user created/attendance marked).
+
+Quality expectations:
+- Clean, commented code.
+- Use modular functions in PHP for reuse.
+- Minimal external dependencies; plain HTML/CSS is fine.
+- Provide screenshots or short wireframe images for the three dashboards in the README.
